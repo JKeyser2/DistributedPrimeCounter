@@ -1,0 +1,16 @@
+go run fileserver.go C:\Users\Owner\Documents\golang\project2_jkeyser\primes_config.txt
+
+go run main.go 1KB 1KB C:\Users\Owner\Documents\golang\project2_jkeyser\1MBRandomIntegers.dat C:\Users\Owner\Documents\golang\project2_jkeyser\primes_config.txt
+
+1..4 | ForEach-Object {
+    Start-Process powershell -ArgumentList 'go run worker.go 1KB C:\Users\Owner\Documents\golang\project2_jkeyser\primes_config.txt'
+}
+
+Output:
+Total jobs = 1000
+Total primes = 2896
+Least jobs: worker 34476, 247 jobs completed
+Most jobs: worker 40476, 253 jobs completed
+Average jobs: 250.000000
+Median jobs: 250.000000
+Total elapsed time (in milliseconds): 3133

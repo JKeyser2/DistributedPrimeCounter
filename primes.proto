@@ -1,0 +1,115 @@
+// This is a protobuf definition file that describes messages, RPC services
+
+// Tells gRPC which version of Protocol Buffers being used
+// Protocol Buffers: a way to structure and serialize data so programs can send and receive it
+// gRPC: lets one program call functions on another program over the network
+syntax = "proto3";
+
+// Gives .proto file a namespace
+// Ex: primes.Job or primes.DispatcherService
+package primes;
+
+// Where the generated Go code will go
+option go_package = "primes/primespb";
+
+// .proto file is for:
+// 1. What APIs exist
+// 2. What data they take
+// 3. What data they return
+// 4. How they communicate
+
+// API: a way for one program to talk to another in a structured way
+
+
+// Empty message
+// Every RPC must have an input message / output message, even if sending nothing
+message Empty {
+
+}
+
+message CloseStatus {
+    bool closed = 1;
+}
+
+// Worker requests a job from Dispatcher
+// Field: One piece of data inside a message
+// Field type: int32
+// Field name: worker_id
+// Field number: Represents the field
+message JobRequest {
+    // Worker sends their ID so Dispatcher knows which Worker process to send job to
+    int32 worker_id = 1;
+}
+
+
+// Dispatcher sends job to Worker
+message Job {
+    // Start point inside of file
+    int64 start_point = 1;
+    // How far to go from start point inside of file
+    int64 length_from_start = 2;
+    // Where file is located
+    string file_path = 3;
+    // Tells worker if there even is a job
+    bool no_more_jobs = 4;
+}
+
+
+// Worker sends this request to the FileServer
+message RequestChunk {
+    // Start point inside of file
+    int64 start_point = 1;
+    // How far to go from start point inside of file
+    int64 length_from_start = 2;
+    // Where file is located
+    string file_path = 3;
+    // Tells worker if there even is a job
+    bool no_more_jobs = 4;
+    // Size of chunks the Worker wants to receive back from FileServer
+    int64 chunk_size = 5;
+}
+
+
+// FileServer sends chunks of file to Worker that requested
+message Chunk {
+    // A piece of the file in raw bytes
+    bytes data = 1;
+}
+
+
+// Worker sends result of job to Consolidator
+message Result {
+    // Worker ID
+    int32 worker_id = 1;
+    // Start point inside of file
+    int64 start_point = 2;
+    // How far they went from start point inside of file
+    int64 length_from_start = 3;
+    // Number of primes found
+    int64 num_primes_found = 4;
+    // This will notify Consolidator that there is no more jobs to collect results for
+    bool no_more_jobs = 5;
+}
+
+
+// Worker pulls a job from the Dispatcher Service
+service DispatcherService {
+  rpc GetJob(JobRequest) returns (Job);
+}
+
+
+// Worker requests for a part of the file based on their job
+// File Server Service returns that part of the file
+service FileServerService {
+  rpc GetFileSegment(RequestChunk) returns (stream Chunk);
+}
+
+
+// Worker submits the amount of primes they collected from doing the job to Consolidator Service
+service ConsolidatorService {
+  rpc SubmitResult(Result) returns (Empty);
+
+  rpc IsClosed(Empty) returns (CloseStatus);
+}
+
+
